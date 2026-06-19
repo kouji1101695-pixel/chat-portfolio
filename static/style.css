@@ -1,0 +1,184 @@
+/* 基本的なスタイル */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f2f2;
+    text-align: center;
+    margin-top: 50px;
+}
+/* タイトルのスタイル */
+h1 {
+    color: #06c755; /* LINEの緑 */
+}
+/* フォームのスタイル */
+form {
+    background: white;
+    width: 300px;
+    margin: auto;
+    padding: 20px;
+    border-radius: 10px;
+}
+/* 入力フィールドのスタイル */
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 5px;
+}
+/* ログイン・登録ボタンのスタイル */
+button {
+    width: 95%;
+    padding: 10px;
+    background-color: #06c755;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+/* 成功メッセージのスタイル */
+.success{
+    color:#155724;
+    background:#d4edda;
+    border:1px solid #c3e6cb;
+    padding:10px;
+    border-radius:5px;
+    margin-bottom:15px;
+}
+/* エラーメッセージのスタイル */
+.error{
+    color:#721c24;
+    background:#f8d7da;
+    border:1px solid #f5c6cb;
+    padding:10px;
+    border-radius:5px;
+    margin-bottom:15px;
+}
+
+/* チャットエリア */
+.message{
+    margin:10px auto;
+    width:80%;
+    text-align:left;
+}
+
+.message-row{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+/* 吹き出し */
+.bubble{
+    display:inline-block;
+    background:#ffffff;
+    padding:10px 15px;
+    border-radius:15px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.2);
+}
+
+
+
+/* 他人のメッセージ */
+.other-message{
+    text-align:left;
+    margin:10px;
+}
+/* アイコン*/
+.avatar{
+    width:50px;
+    height:50px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+    border:2px solid #06c755;
+
+    flex-shrink:0;
+}
+/* プロフィール*/
+.profile-avatar{
+
+    width:120px;
+    height:120px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+    margin-bottom:20px;
+}
+/* 吹き出し */
+.bubble{
+    background:#06c755;
+    color:white;
+
+    padding:10px 15px;
+
+    border-radius:15px;
+
+    display:inline-block;
+
+    max-width:300px;
+
+    word-break:break-word;
+}
+.message-user{
+
+    display:flex;
+
+    align-items:flex-start;
+
+    margin-bottom:15px;
+}
+.username{
+    font-size:14px;
+    font-weight:bold;
+    color:#555;
+    margin-bottom:5px;
+}
+/* 自分 */
+.my-message .bubble{
+    background:#06c755;
+    color:white;
+}
+/* 右寄せ*/
+.my-message{
+    justify-content: flex-end;
+}
+
+/* 他人 */
+.other-message .bubble{
+    background:white;
+    color:black;
+}
+
+.time{
+    font-size:12px;
+    margin-top:5px;
+    opacity:0.7;
+    text-align:right;
+}
+/* 編集*/
+.edit-btn{
+    font-size:12px;
+    color:#007bff;
+    text-decoration:none;
+}
+/* 編集後*/
+.edited{
+    font-size:11px;
+    color:gray;
+    margin-left:5px;
+}
+
+/* 削除*/
+.delete-btn{
+    font-size:12px;
+    color:#ff4444;
+    text-decoration:none;
+}
+
+.delete-btn:hover{
+    text-decoration:underline;
+}
+
+

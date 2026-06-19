@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>プロフィール編集</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static',
+        filename='style.css') }}">
+</head>
+
+<body>
+
+<h2>プロフィール編集</h2>
+
+<img
+    src="{{ url_for(
+        'static',
+        filename='avatars/' + current_user.avatar
+    ) }}"
+    class="profile-avatar">
+
+<form
+    method="POST"
+    enctype="multipart/form-data">
+
+    <input
+        type="file"
+        name="avatar"
+        accept="image/*">
+
+    <br><br>
+
+    <button>
+        アップロード
+    </button>
+
+</form>
+
+<p>
+    <a href="/chat">
+        チャットへ戻る
+    </a>
+</p>
+
+</body>
+</html>

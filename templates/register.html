@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>新規登録</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <h1>LINE風チャットアプリ</h1>
+
+    <h2>新規登録</h2>
+    {% if error %}
+    <p class="error">
+        {{ error }}
+    </p>
+    {% endif %}
+    <form method="POST">
+
+        <p>
+<input
+    type="text"
+    name="username"
+    placeholder="ユーザーID"
+    value="{{ username }}"
+    required
+    oninvalid="this.setCustomValidity('ユーザーIDを入力してください')"
+    oninput="this.setCustomValidity('')">
+        </p>
+
+        <p>
+<input
+    type="password"
+    name="password"
+    placeholder="パスワード"
+    required
+    oninvalid="this.setCustomValidity('パスワードを入力してください')"
+    oninput="this.setCustomValidity('')">
+        </p>
+
+        <button>
+            登録
+        </button>
+
+    </form>
+<p>
+    <a href="/login">ログインはこちら</a>
+</p>
+</body>
+</html>

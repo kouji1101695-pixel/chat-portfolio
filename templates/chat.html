@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>チャット</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .deleted-bubble {
+            background: #e0e0e0 !important;
+            color: #666666 !important;
+            font-style: italic;
+        }
+        /* その場編集用の簡易スタイル */
+        .inline-edit-input {
+            width: 70%;
+            padding: 5px;
+            font-size: 14px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        .inline-save-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+            background-color: #06c755;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            margin-left: 5px;
+            cursor: pointer;
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+
+<h2>ようこそ {{ current_user.username }} さん</h2>
+<p><a href="/profile">プロフィール編集</a></p>
+<p><a href="/logout" onclick="return confirm('ログアウトしますか？');">ログアウト</a></p>
+
+<hr>
+<div id="chat-area">
+{% for message in messages %}
+
+<div class="message-row">
+    <img src="{{ url_for('static', filename='avatars/' + message.user.avatar) }}" class="avatar">
+
+    <div>
+        <div class="username">{{ message.user.username }}</div>
+
+        {% if 'は、メッセージを削除しました。' in message.content %}
+            <div class="bubble deleted-bubble">
+                {{ message.content }}
+                <div class="time">{{ message.created_at.strftime('%H:%M') }}</div>
+            </div>
+        {% else %}
+            <div class="bubble" id="bubble-{{ message.id }}">
+                
+                <span class="message-text">{{ message.content }}</span>
+                {% if message.image_file %}
+                    <div class="chat-image-wrapper" style="margin-top: 8px;">
+                    <img src="{{ url_for('static', filename='avatars/' + message.image_file) }}" style="max-width: 200px; max-height: 200px; border-radius: 8px; display: block;">
+                    </div>
+                {% endif %}
+                <div class="time">
+                    {{ message.created_at.strftime('%H:%M') }}
+
+                    <span class="edited-label">
+                        {% if message.edited %}(編集済み){% endif %}
+                    </span>
+
+                    {% if message.user_id == current_user.id and '🤖' not in message.content %}
+                        <span style="margin-left: 10px;">
+                            <a href="#" onclick="startEdit('{{ message.id }}'); return false;" class="edit-btn">編集</a>
+                            | 
+                            <a href="/delete/{{ message.id }}" onclick="saveScrollPosition(); return confirm('本当にこのメッセージを削除しますか？');" class="delete-btn">削除</a>
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endfor %}
+</div>
+<hr>
+
+<form method="POST" id="chat-form" enctype="multipart/form-data">
+    <input type="text" name="content" id="chat-input" placeholder="メッセージを入力">
+    
+    <input type="file" name="image_file" id="image-input" accept="image/*" style="width: auto; padding: 5px;">
+    
+    <button type="submit">送信</button>
+</form>
+
+<script>
+// 削除ボタンが押された時に、現在の画面全体のスクロール位置を保存する関数
+function saveScrollPosition() {
+    sessionStorage.setItem('chat_scroll_pos', window.scrollY || document.documentElement.scrollTop);
+}
+
+// URLパラメータを確認
+const urlParams = new URLSearchParams(window.location.search);
+const isDeleted = urlParams.get('deleted') === 'true';
+
+// ★ 常にスクロール自動復元は手動（manual）に固定します
+// これにより、F5や送信時、削除後の全パターンの勝手なスクロールをJavaScript側で完全に支配します
+if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+}
+
+// 一番下までスクロールさせる共通関数
+function scrollToBottom() {
+    window.scrollTo(0, document.body.scrollHeight);
+    const chatArea = document.getElementById("chat-area");
+    if (chatArea) {
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+}
+
+// 画面読み込み時のスクロール制御ロジック
+function handleInitialScroll() {
+    if (isDeleted) {
+        // 【削除直後】保存しておいたスクロール位置を復元し、そこをキープする
+        const savedPos = sessionStorage.getItem('chat_scroll_pos');
+        if (savedPos !== null) {
+            window.scrollTo(0, parseInt(savedPos, 10));
+            sessionStorage.removeItem('chat_scroll_pos'); // 使い終わったら削除
+        }
+    } else {
+        // 【通常・F5更新・新規送信時】必ず一番下までスクロールさせる
+        scrollToBottom();
+    }
+}
+
+// 各種読み込みタイミングにイベントを設定
+window.addEventListener('DOMContentLoaded', handleInitialScroll);
+window.addEventListener('load', handleInitialScroll);
+// ブラウザの微小なラグを上書きするためのタイマー保険
+setTimeout(handleInitialScroll, 50);
+</script>
+
+<script>
+// 空白送信防止（文字も画像も両方空の時だけストップする）
+document.getElementById('chat-form').addEventListener('submit', function(e) {
+    const input = document.getElementById('chat-input');
+    const fileInput = document.getElementById('image-input');
+    
+    // 文字も選択されたファイルも両方無い場合
+    if (!input.value.trim() && (!fileInput || fileInput.files.length === 0)) {
+        e.preventDefault(); 
+        alert('メッセージまたは画像を入力してください。');
+    }
+});
+
+// その場で編集を行うためのJavaScript関数
+function startEdit(messageId) {
+    const bubble = document.getElementById(`bubble-${messageId}`);
+    const textSpan = bubble.querySelector('.message-text');
+    const currentText = textSpan.innerText;
+
+    if (bubble.querySelector('.inline-edit-input')) return;
+
+    textSpan.style.display = 'none';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'inline-edit-input';
+    input.value = currentText;
+
+    const saveBtn = document.createElement('button');
+    saveBtn.innerText = '保存';
+    saveBtn.className = 'inline-save-btn';
+
+    bubble.insertBefore(saveBtn, bubble.firstChild);
+    bubble.insertBefore(input, bubble.firstChild);
+
+    saveBtn.onclick = function() {
+        const newText = input.value.trim();
+        if (!newText) {
+            alert('メッセージを入力してください。');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('content', newText);
+
+        fetch(`/edit/${messageId}`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                textSpan.innerText = data.content;
+                bubble.querySelector('.edited-label').innerText = '(編集済み)';
+                
+                input.remove();
+                saveBtn.remove();
+                textSpan.style.display = 'inline';
+            } else {
+                alert('編集に失敗しました: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('通信エラーが発生しました。');
+        });
+    };
+}
+</script>
+</body>
+</html>
